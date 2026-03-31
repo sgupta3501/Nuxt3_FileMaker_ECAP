@@ -1,0 +1,217 @@
+﻿<template>
+  <section class="section">
+    <p class="title">{{firstName}} {{lastName}}</p>
+      <div class="mainCard">
+      <div class="field has-addons-centered">
+          <label class="label">Username / Email</label>
+          <div class="control">
+              <input v-model="username" class="input is-medium" type="email" placeholder="Username">
+          </div>
+      </div>
+      <div class="field has-addons-centered">
+          <label class="label">First Name</label>
+          <div class="control">
+              <input v-model="firstName" class="input is-medium" type="email" placeholder="First Name">
+          </div>
+      </div>
+      <div class="field has-addons-centered">
+          <label class="label">Last Name</label>
+          <div class="control">
+              <input v-model="lastName" class="input is-medium" type="email" placeholder="Last Name">
+          </div>
+      </div>
+      <o-checkbox v-model="recieveEmail">
+          Receive email notifications when a new report is added
+      </o-checkbox>
+      <p>Account Type: <strong>{{user.eCapAccess}}</strong></p>
+      <p v-if="user.eCapAccess == 'Trial'">Expiration Date: <strong>{{user.expirationDate}}</strong></p>
+      <a href="mailto:Marketing@augustmack.com?subject=Request eCAP Portal Full Access&body=I'd like more information on upgrading to full access for the eCAP Portal." v-if="user.eCapAccess == 'Trial'" >How do I upgrade my account?</a>
+      <div class="userActions">
+          <o-button type="is-info" class="updateAccount" @click="updateInfo()" :style="{ 'background-color': buttonColor(cantUpdate) }">Update Info</o-button>
+          <nuxt-link class="main-nav" to="/resetPassword">
+            <o-button type="is-info" class="resetPassword"> Reset Password</o-button>
+          </nuxt-link>
+      </div>
+
+      <div v-if="user.isSuperUser">
+        <h1 class="adminHeader">Admin Only</h1>
+        <nuxt-link class="main-nav" to="/contactList">
+          <o-button type="is-info" class="resetPassword">View Logins</o-button>
+        </nuxt-link>
+      </div>
+    </div>
+  </section>
+</template>
+
+<style scoped>
+
+.adminHeader{
+  padding-top: 60px;
+  padding-bottom: 5px;
+  font-size: 24px; 
+}
+
+.mainCard{
+  background-color: white;
+  box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.2), 0 6px 20px 0 rgba(0, 0, 0, 0.19);
+  padding: 20px;
+}
+
+.isActive .isActive:hover{
+  background-color: grey; 
+}
+
+.userActions{
+  padding-top: 15px;
+}
+
+.input{
+  max-width: 350px;
+}
+
+.nuxt-link-active{
+  background-color:burlywood;
+}
+
+p.menu-label {
+  padding-left: 10px;
+  padding-top: 10px;
+}
+
+.infoBox{
+  width: 100%;
+  padding: 15px;
+}
+
+.section{
+  padding: 0 0 0 0;
+  margin: 30px;
+}
+
+</style>
+
+
+<script>
+import {mapState} from 'vuex'
+import {mapMutations} from 'vuex'
+
+export default {
+  name: "user",
+  layout: "default",
+  middleware:['protected', 'newPassword'],
+  data: function(){
+    return{
+      username: null,
+      firstName: null,
+      lastName: null,
+      recieveEmail: null,
+    }
+  },
+
+  head(){
+    return{
+      title: "eCAP® | User"
+    }
+  },
+
+  mounted() {
+    this.loadPage()
+  },
+
+  computed: {
+    ...mapState(['user']),
+
+    cantUpdate: function() {
+        if (this.username == this.user.username && this.firstName == this.user.firstName && this.lastName == this.user.lastName && this.recieveEmail == this.user.reportNotifications) {
+            return true
+        }
+        else{
+            return false
+        }
+    }
+  },
+
+  methods: {
+    ...mapMutations([
+      'SET_USER',
+    ]),
+
+    loadPage: function(){
+      var userTest = {...this.user}
+      this.username = userTest.username,
+      this.firstName = userTest.firstName,
+      this.lastName = userTest.lastName,
+      this.recieveEmail = userTest.reportNotifications
+    },
+
+    updateInfo: async function(){
+      //don't allow updating if there's nothing to update
+      if (this.cantUpdate) {
+        this.$buefy.snackbar.open({
+          message: 'There is nothing to update',
+          type: 'is-danger'
+        })
+        return
+      }
+
+      //push to filemaker
+      try{
+        var res = await this.$axios.post('/api/updateInfo', {username: this.username, firstName: this.firstName, lastName: this.lastName, reportNotifications: this.recieveEmail})
+        if( !res.data.success ){
+          throw res.data.error
+        }
+      }catch(e){
+        console.log(e)
+        this.$buefy.snackbar.open({
+          message: e,
+          type: 'is-danger'
+        })
+        return
+      }
+
+      //update store with new information
+      var userUpdate = {...this.user}
+      userUpdate.firstName = this.firstName
+      userUpdate.lastName = this.lastName
+      userUpdate.username = this.username
+      userUpdate.reportNotifications = this.recieveEmail
+      this.SET_USER(userUpdate)
+
+      this.$buefy.snackbar.open(`Information Updated`)
+
+    },
+
+    // resetPassword: async function(){
+
+    //   //push to filemaker
+    //   try{
+    //     var res = await this.$axios.post('/api/newPassword')
+    //     if( !res.data.success ){
+    //       throw res.data.error
+    //     }
+    //   }catch(e){
+    //     console.log(e)
+    //     this.$buefy.snackbar.open({
+    //       message: e,
+    //       type: 'is-danger'
+    //     })
+    //     return
+    //   }
+
+    //   this.$buefy.snackbar.open(`Email Sent`)
+
+    // },
+
+    buttonColor: function(param){
+      if(param == true){
+        return 'grey'
+      }else{
+        return ''
+      }
+    }
+  }
+}
+
+
+
+</script>

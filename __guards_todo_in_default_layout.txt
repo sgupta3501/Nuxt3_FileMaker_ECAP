@@ -1,0 +1,33 @@
+﻿  12:             <o-select v-if="user.regions" v-model="regionFilter" :placeholder="regionPlaceHolder">
+  17:             <o-select v-model="stateFilter" placeholder="State" >
+  21:           <button v-if="regionFilter || stateFilter" class="button" @click="regionFilter = null, stateFilter = null">
+  24:           <p class="filterTitle">Showing {{facilities.length}} of {{user.facilityCount}} facilities</p>
+  57:             <o-select v-if="user.regions" v-model="regionFilter" placeholder="Region">
+  62:             <o-select v-model="stateFilter" placeholder="State" >
+  66:           <button v-if="regionFilter || stateFilter" class="buttonMobile" @click="regionFilter = '', stateFilter = ''">
+  70:         <p class="filterTitleMobile">Showing {{facilities.length}} of {{user.facilityCount}} facilities</p>
+ 268:       stateFilter: null,
+ 269:       regionFilter: null,
+ 272:       facilityFilter: null,
+ 295:     regionFilter(){
+ 297:       currentUI.regionFilter = this.regionFilter ? this.regionFilter.name : ""
+ 298:       this.states = this.regionFilter ? this.regionFilter.states : this.user.allStates
+ 299:       this.stateFilter = null
+ 304:     stateFilter(){
+ 306:       currentUI.stateFilter = this.stateFilter ? this.stateFilter : ""
+ 324:       if(this.user.userType != "User"){
+ 327:               _kftCorporationID: this.user.corporationID,
+ 328:               addrState: this.stateFilter ? this.stateFilter : "",
+ 330:               name: this.facilityFilter ? this.facilityFilter : "",
+ 331:               addrRegion: this.regionFilter ? this.regionFilter.name : "",
+ 340:         this.user.availableFacilities.forEach(facilityID =>{
+ 342:               addrState: this.stateFilter ? this.stateFilter : "",
+ 343:               name: this.facilityFilter ? this.facilityFilter : "",
+ 345:               addrRegion: this.regionFilter ? this.regionFilter.name : "",
+ 346:               _kftCorporationID: this.user.corporationID,
+ 358:     this.states = {...this.user.allStates}
+ 387:         var res = await this.$axios.post('/api/searchAll', {search: this.searchBar, corporationID: this.user.corporationID})
+ 410:       currentUI.regionFilter = ""
+ 411:       currentUI.stateFilter = ""
+ 412:       this.regionPlaceHolder = this.user.regionType
+ 417:       this.facilityFilter = query

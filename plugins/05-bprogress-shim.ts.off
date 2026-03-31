@@ -1,0 +1,16 @@
+﻿import { defineNuxtPlugin } from "nuxt/app"
+
+const BProgress = {
+  name: "BProgressShim",
+  props: {
+    type:  { type: String,           default: "is-info"  },
+    size:  { type: String,           default: "is-small" },
+    value: { type: [Number, String], default: 100        },
+    max:   { type: [Number, String], default: 100        }
+  },
+  template: `<progress class="progress" :class="[type, size]" :value="value" :max="max"></progress>`
+}
+
+export default defineNuxtPlugin(({ vueApp }) => {
+  vueApp.component("b-progress", BProgress)
+})

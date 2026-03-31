@@ -1,0 +1,31 @@
+﻿// plugins/axios-shim.ts
+import type { FetchOptions } from 'ofetch'
+import { defineNuxtPlugin, useRuntimeConfig } from '#imports'
+
+export default defineNuxtPlugin(() => {
+  const { public: { apiBase = '/api' } } = useRuntimeConfig()
+
+  const toUrl = (url: string) => {
+    if (/^https?:\/\//i.test(url)) return url
+    // avoid double-prefix if caller already passed /api when apiBase is /api
+    if (url.startsWith('/api') && apiBase && url.startsWith(apiBase)) return url
+    return `${apiBase}${url.startsWith('/') ? '' : '/'}${url}`
+  }
+
+  const core: any = {
+    get:    (url: string, opt: FetchOptions = {}) => $fetch(toUrl(url), { method: 'GET',    ...opt }),
+    post:   (url: string, data?: any, opt: FetchOptions = {}) => $fetch(toUrl(url), { method: 'POST',  body: data, ...opt }),
+    put:    (url: string, data?: any, opt: FetchOptions = {}) => $fetch(toUrl(url), { method: 'PUT',   body: data, ...opt }),
+    patch:  (url: string, data?: any, opt: FetchOptions = {}) => $fetch(toUrl(url), { method: 'PATCH', body: data, ...opt }),
+    delete: (url: string, opt: FetchOptions = {}) => $fetch(toUrl(url), { method: 'DELETE', ...opt }),
+    head:   (url: string, opt: FetchOptions = {}) => $fetch.raw(toUrl(url), { method: 'HEAD', ...opt })
+  }
+
+  // Nuxt 2–style $get/$post… helpers
+  for (const m of ['get','post','put','patch','delete','head'] as const) {
+    (core as any)['$' + m] = (...args: any[]) => (core as any)[m](...args)
+  }
+
+  return { provide: { axios: core } }
+})
+

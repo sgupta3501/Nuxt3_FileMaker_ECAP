@@ -1,0 +1,12 @@
+﻿<script setup>
+const isIE = (typeof process !== 'undefined' && process.server) ? false : (typeof navigator !== 'undefined' && /Trident|MSIE/.test(navigator.userAgent))
+definePageMeta({ layout: 'home' })
+</script>
+
+<template>
+  <section class="section">
+    <h1 class="title">Login (placeholder)</h1>
+  </section>
+</template>
+
+

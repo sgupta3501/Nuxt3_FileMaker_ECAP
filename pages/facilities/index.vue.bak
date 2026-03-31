@@ -1,0 +1,633 @@
+﻿<template>
+  <section>
+    <div class="detailView container" v-if="currentFacility">
+      <div class="infoBox">
+        <p class="title">{{currentFacility.name}}</p>
+        {{currentFacility.zctAddressDisplay}}
+      </div>
+      <div class="main-card-body">
+      <div class="facility-master-detail">
+        <FacilityDetail :facilitiesList="facilityList" :currentFacilityKey="currentFacility.__kptID" @selectedFacility="changeFacility" @queryFacility="facilityQuery"></FacilityDetail>
+      </div>
+      <div class="mainCard" >
+        <transition name="fade" mode="out-in">
+          <div class="tabbox" v-if="!isLoading && facilityList.length">
+            <o-tabs type="">
+              <o-tab-item label="Tasks" icon="library-books">
+                <div class="control">
+                  <o-switch v-model="showCompletedTask">Show Complete</o-switch>
+                </div>
+                <o-table :data="tasks"
+                  backend-pagination
+                  paginated
+                  backend-sorting
+                  hoverable
+                  :pagination-simple="false"
+                  :per-page="resultsPerPage"
+                  :total="taskFoundCount"
+                  @page-change="taskChangePage"
+                  @sort="onSortTask"
+                  :default-sort="[taskSortField, taskSortOrder]" 
+                  :default-sort-direction="taskDefaultSortOrder" 
+                >
+                <template slot-scope="props">
+                    <o-table-column field="dueDate" label="Due Date" width="100" sortable>
+                        {{ props.row.dueDate }}
+                    </o-table-column>     
+                    <o-table-column field="taskName" label="Task / Facility" width="180" sortable>
+                        {{ props.row.taskName }}<span v-if="props.row.isCompleted" class="has-text-danger"> Completed</span>
+                    </o-table-column>  
+                    <o-table-column field="salespersonName" label="Responsible Party" width="120" sortable>
+                        {{ props.row.salespersonName }}
+                    </o-table-column>
+                    <o-table-column field="reportDueDate" label="Report Due Date" width="120" sortable>
+                        {{ props.row.reportDueDate }}
+                    </o-table-column>  
+                    <o-table-column field="Open" label="" width="120" numeric>
+                        <o-button @click="openModal(props.row)" type="is-primary" icon-right="menu"/>
+                    </o-table-column>       
+                </template>
+                  <template slot="empty">
+                    <section class="section">
+                        <div class="content has-text-grey has-text-centered">
+                            <p>
+                                <o-icon
+                                    icon="alert-decagram"
+                                    size="is-large">
+                                </o-icon>
+                            </p>
+                            <p>No Open Tasks for this facility.</p>
+                        </div>
+                    </section>
+                  </template>
+                </o-table>
+              </o-tab-item>
+              <o-tab-item label="Documents" icon="folder">
+                <div class="documentFilters">
+                  <div class="subFilter control">
+                    <o-switch v-model="showArchived" v-if="!isLimitedView">Show Archived</o-switch>
+                  </div>
+                  <div class="subFilter">
+                    <div class="reportFilters">
+                      <o-field v-if="!isLimitedView" class="reportSearching" label="">
+                        <o-select v-model="reportModuleFilter" placeholder="Report Module">
+                            <option v-for="(reportModule) in reportModules" :value="reportModule" :key="reportModule.__kptID">{{reportModule.moduleName}}</option>
+                        </o-select>
+                        <p class="control">
+                          <button class="button" @click="reportModuleFilter = null">
+                              <o-icon icon="close"></o-icon>
+                          </button>
+                        </p>
+                      </o-field>
+                    </div>
+                    <div class="reportFilters">
+                      <o-field v-if="!isLimitedView && reportModuleFilter !== null" class="reportSearching" label="">
+                        <o-select v-model="reportGroupFilter" placeholder="Report Group">
+                            <option v-for="(reportGroup) in reportGroups" :value="reportGroup" :key="reportGroup.reportGroupId">{{reportGroup.reportGroupName}}</option>
+                        </o-select>                  
+                        <p class="control">
+                          <button class="button" @click="reportGroupFilter = null">
+                              <o-icon icon="close"></o-icon>
+                          </button>
+                        </p>
+                      </o-field>
+                    </div>
+                  </div>
+                </div>
+                  <o-table :data="document"
+                      backend-pagination
+                      backend-sorting
+                      hoverable
+                      paginated
+                      :pagination-simple="false"
+                      :per-page="resultsPerPage"
+                      :total="documentFoundCount"
+                      @page-change="documentChangePage"
+                      @sort="onSortDoc"
+                      :default-sort="[docSortField, docSortOrder]" 
+                      :default-sort-direction="docDefaultSortOrder" 
+                  >
+                  <template slot-scope="props">
+                      <o-table-column field="documentDate" label="Date" width="40" sortable>
+                          {{ props.row.documentDate }}
+                      </o-table-column>
+                      <o-table-column field="documentName" label="File" width="120" sortable>
+                          {{ props.row.documentName }}<span v-if="props.row.isArchived" class="has-text-danger"> Archived</span>
+                      </o-table-column>
+                      <o-table-column field="reportModuleName" label="Report Module" subheading="Report Group" width="120" sortable>
+                          {{ props.row.reportModuleName }}
+                          <p class ="subHead">{{ props.row.reportGroup }}</p>
+                      </o-table-column>                   
+                      <o-table-column field="Open" label="" width="40" numeric>
+                          <o-button @click="openDocument(props.row.__kptID)" type="is-primary" icon-right="download" />
+                          <o-button @click="openDocument(props.row.__kptID, true)" type="is-primary" icon-right="eye" />
+                      </o-table-column>
+                  </template>
+                  <template slot="empty">
+                    <section class="section">
+                        <div class="content has-text-grey has-text-centered">
+                            <p>
+                                <o-icon
+                                    icon="alert-decagram"
+                                    size="is-large">
+                                </o-icon>
+                            </p>
+                            <p>Nothing here.</p>
+                        </div>
+                    </section>
+                  </template>
+                  </o-table>
+                </o-tab-item>
+              </o-tabs>
+            </div>
+          </transition>
+        </div>
+    </div>
+    </div>
+  </section>
+</template>
+
+<style scoped>
+
+.nodisplay{
+  display: none !important;
+}
+
+.documentFilters{
+  display: flex;
+  justify-content: space-between;
+}
+
+.subFilter{
+  flex: 1;
+  display: flex;
+  width: 100%
+}
+
+.reportFilters{
+  padding-right: 5px;
+  flex: 1;
+  width: 100%
+}
+
+.subHead{
+  color: rgba(163,166,180,1)
+}
+
+.mainCard{
+  flex: 1;
+  margin-top: 1px;
+
+}
+
+.locationBar{
+  height: 100%;
+  width: 25%;
+  margin: 0 0 0 0;
+  border-right: solid #002747 1px;
+  background-color: rgb(239, 247, 255);
+}
+
+.title{
+  padding-bottom: 5px;
+}
+
+.input{
+  width: 30%;
+}
+
+.nuxt-link-active{
+  background-color:burlywood;
+}
+
+p.menu-label {
+  padding-left: 10px;
+  padding-top: 10px;
+}
+
+.main-card-body{
+  width: 100%;
+  padding: 0 0 0 0;
+  display: flex
+}
+
+.facility-master-detail{
+  flex: 0 20%;
+  background-color:  #002747;
+  box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.2), 0 6px 20px 0 rgba(0, 0, 0, 0.19);
+  min-height: 600px;
+}
+
+.infoBox{
+  margin: 30px 0;
+}
+
+.control {
+  padding-bottom: 10px;
+}
+
+section{
+    margin: 30px;
+    padding: 0 0 0 0;
+}
+
+.tabbox{
+    transition: all 0.5s ease;
+}
+
+.nohits{
+  padding: 10px;
+}
+
+
+</style>
+
+<script>
+import FacilityDetail from '~/components/FacilityMasterDetail'
+import TaskModal from '~/components/taskModal'
+import page from "~/layouts/default"
+import {mapState} from 'vuex'
+import {mapMutations} from 'vuex'
+
+
+export default {
+  name: 'facilities',
+  layout: 'default',
+  middleware:['protected', 'limitedView', 'newPassword'],
+  components: {
+    FacilityDetail, TaskModal
+  },
+
+  data(){
+    return{
+      showCompletedTask: false,
+      showArchived: false,
+      facility: {},
+      facilityFoundCount: 0,
+      tasks: [],
+      facilityList: [],
+      currentFacility: {},
+      taskFoundCount: 0,
+      document: [],
+      documentFoundCount: 0,
+      taskColumns: [
+        {
+            field: 'dueDate',
+            label: 'Due Date',
+        },
+        {
+            field: 'salespersonName',
+            label: 'Salesperson',
+        },
+        {
+            field: 'taskName',
+            label: 'Task Name',
+        },        
+        {
+            field: 'zctStatus',
+            label: 'Status',
+        },
+      ],
+      documentColumns: [
+        {
+            field: 'creationTStamp',
+            label: 'Date',
+        },
+        {
+            field: 'zctFileNameContainer',
+            label: 'File',
+        },
+      ],
+      resultsPerPage: 10,
+      documentCurrentPage: 1,
+      taskCurrentPage: 1,
+      docSortField: "documentName",
+      docSortOrder: "ascend",
+      docDefaultSortOrder: 'ascend',
+      taskSortField: "dueDate",
+      taskSortOrder: "ascend",
+      taskDefaultSortOrder: 'ascend',
+      isLoading: true,
+      facilitySearchQuery: "",
+      reportModuleFilter: null,
+      reportGroupFilter: null,
+      reportModules: [],
+      reportGroups: [],
+    }
+  },
+
+  head(){
+    return{
+      title: "eCAP® | Facilities"
+    }
+  },
+
+  computed: {
+    ...mapState(['user', 'facilities', 'ui']),
+
+    searchCriteriaFacilities(){
+      if(this.user.userType != "User"){
+        var searchCriteria = {
+          query: [{
+              _kftCorporationID: this.user.corporationID,
+              addrState: this.ui.stateFilter ? this.ui.stateFilter : "",
+              name: this.facilitySearchQuery ? this.facilitySearchQuery : "",
+              isActive: 1,
+              addrRegion: this.regionFilter ? this.ui.regionFilter : "",
+            },
+            {
+              _kftCorporationID: this.user.corporationID,
+              addrState: this.ui.stateFilter ? this.ui.stateFilter : "",
+              isActive: 1,
+              zctAddressDisplay: this.facilitySearchQuery ? this.facilitySearchQuery : "",
+              addrRegion: this.regionFilter ? this.ui.regionFilter : "",
+            }
+          ],
+        }
+      }else{
+        var searchCriteria = {
+          query: []
+        }
+
+        this.user.availableFacilities.forEach(facilityID =>{
+          searchCriteria.query.push({
+              _kftCorporationID: this.user.corporationID,
+              addrState: this.ui.stateFilter ? this.ui.stateFilter : "",
+              name: this.facilitySearchQuery ? this.facilitySearchQuery : "",
+              addrRegion: this.regionFilter ? this.ui.regionFilter : "",
+              __kptID: facilityID,
+          })
+          searchCriteria.query.push({
+              _kftCorporationID: this.user.corporationID,
+              addrState: this.ui.stateFilter ? this.ui.stateFilter : "",
+              zctAddressDisplay: this.facilitySearchQuery ? this.facilitySearchQuery : "",
+              addrRegion: this.regionFilter ? this.ui.regionFilter : "",
+              __kptID: facilityID,
+          })          
+        })
+      }
+
+      return searchCriteria
+    },
+
+    searchCriteraTasks(){
+      var filterCompleted = this.showCompletedTask ? '*' : '=';
+      var searchCriteria = {
+          page: this.taskCurrentPage,
+          limit: this.resultsPerPage,
+          sortField: this.taskSortField,
+          sortOrder: this.taskSortOrder,
+          query: [],
+      }
+      let obj = { 
+            '_kftCorporationID': this.user.corporationID,
+            'isCompleted': filterCompleted, 
+            '_kftFacilityID': this.currentFacility.__kptID,
+            'zcnWebIsFacilityActive': 1
+      }
+      searchCriteria.query.push(obj)
+
+      return searchCriteria
+    },
+
+    searchCriteraDocs(){
+      if (this.isLimitedView){
+          var filterArchived = '='
+      }
+      else{
+          var filterArchived = this.showArchived ? '*' : '='
+      }
+      
+      var searchCriteria = {
+        page: this.documentCurrentPage,
+        sortField: this.docSortField,
+        sortOrder: this.docSortOrder,
+        limit: this.resultsPerPage,
+        query: [],
+      };
+
+      let obj = { 
+        '_kftCorporationID': this.user.corporationID,
+        'isArchived': filterArchived, 
+        '_kftReportModuleID': this.reportModuleFilter ? this.reportModuleFilter.__kptID : '',
+        '_kftReportGroupID': this.reportGroupFilter ? this.reportGroupFilter.reportGroupId: '',
+        '_kftFacilityID': this.currentFacility.__kptID,
+        'zcnWebIsFacilityActive': 1
+      }
+      searchCriteria.query.push(obj)
+
+      return searchCriteria
+    },
+
+    isLimitedView(){
+      if (this.user.userType == "Limited View"){
+          return true
+      }else{
+          return false
+      }
+    },
+
+    documentPageCount(){
+      return Math.ceil(this.documentFoundCount / this.resultsPerPage)
+    },
+
+    taskPageCount(){
+      return Math.ceil(this.taskFoundCount / this.resultsPerPage)
+    },
+
+    fireFilter(){
+      //this calc exists to create a watcher for when the global filters change.
+      return this.ui.regionFilter + this.ui.stateFilter
+    }
+  },
+
+  mounted(){
+    this.loadPage()
+    this.isLoading = false;
+  },
+
+  watch: {
+    fireFilter(){
+      this.loadFacilities()
+    },
+
+    showCompletedTask: function (){
+      var newUI = {...this.ui}
+      newUI.showCompletedTask = this.showCompletedTask
+      this.SET_UI(newUI)
+      this.loadSubData()
+    },
+
+    showArchived: function (){
+      var newUI = {...this.ui}
+      newUI.showArchived = this.showArchived
+      this.SET_UI(newUI)
+      this.loadSubData()
+    },
+
+    reportModuleFilter(){
+      this.reportGroups = this.reportModuleFilter ? this.reportModuleFilter.reportGroup : []
+      this.reportGroupFilter = null
+      this.loadSubData()
+    },
+
+    reportGroupFilter(){
+      this.loadSubData()
+    }
+  },
+
+  methods: {
+    ...mapMutations([
+      'SET_UI'
+    ]),
+
+    loadPage: async function() {
+      
+      this.facilityList = [...this.facilities]
+      this.currentFacility = this.facilityList[0]
+      
+      //save ui settings
+      this.showCompletedTask = this.ui.showCompletedTask
+      this.showArchived = this.ui.showArchived
+
+
+      this.loadSubData()
+      this.loadReportModules()
+    },
+
+    loadSubData: async function(){
+      //load tasks for the facility
+      
+      var url = encodeURI ( "/api/tasks") ;
+
+      await this.$axios.post(url, this.searchCriteraTasks)
+        .then(({data}) => {
+          this.tasks = data.data ? data.data : [] ;
+          this.taskFoundCount = data.foundCount ;
+      }) ;
+      
+      //load documents for the facility
+      var url = encodeURI ( "/api/documents" ) ;
+    
+      await this.$axios.post(url, this.searchCriteraDocs)
+        .then(({data}) => {
+          this.document = data.data ? data.data : [] ;
+          this.documentFoundCount = data.foundCount ;
+      }) ;
+
+      this.$nuxt.$loading.finish()
+
+    },
+
+    openDocument: async function(documentID, newTab = false){
+      var searchCritera = [
+          {
+          '__kptID' : documentID
+      }]
+      //retrieves the base64 encoded info of the document
+      var url = encodeURI ( "/api/singleDocument" ) ;
+    
+      await this.$axios.post(url, searchCritera)
+        .then(({data}) => {
+          console.log(data)
+          var documentDownload = data.data ? data.data : [] ;
+
+          //open file
+          //const linkSource = `data:application/pdf;base64,${documentDownload[0].zctFile64encoded}`;
+          const linkSource = documentDownload[0].url
+          const downloadLink = document.createElement("a");
+          const fileName = documentDownload[0].zctFileNameContainer;
+
+          downloadLink.href = linkSource;
+          if(newTab){
+            downloadLink.target = "_blank";
+          }else{
+            downloadLink.download = fileName;
+          }
+          downloadLink.click();
+      }) ;
+
+    },
+
+    documentChangePage: function(page){
+        this.documentCurrentPage = page;
+        this.loadSubData()
+    },
+
+    taskChangePage: function(page){
+        this.taskCurrentPage = page;
+        this.loadSubData()
+    },
+
+    onSortDoc(field, order) {
+      this.documentCurrentPage = 1
+      this.docSortField = field
+      var sortOrder = order == "asc" ? "ascend" : "descend";
+      this.docSortOrder = sortOrder
+      this.loadSubData()
+    },
+
+    onSortTask(field, order) {
+      this.taskCurrentPage = 1
+      this.taskSortField = field
+      var sortOrder = order == "asc" ? "ascend" : "descend";
+      this.taskSortOrder = sortOrder
+      this.loadSubData()
+    },
+
+    changeFacility(facility){
+      this.isLoading = true;
+      this.currentFacility = facility
+      this.loadSubData()
+      this.isLoading = false;
+    },
+
+    facilityQuery(query){
+      this.facilitySearchQuery = query
+      this.loadFacilities()
+    },
+
+    loadFacilities: async function(){
+      var url = encodeURI ( "/api/facilities" ) ;
+      
+      await this.$axios.post(url, this.searchCriteriaFacilities)
+        .then(({data}) => {
+          var facilities = data.data ? data.data : [] ;
+          this.facilityList = facilities
+          this.currentFacility = facilities.length ? facilities[0] : [];
+      }) ;
+      this.loadSubData()
+    },
+
+    openModal(Task){
+      var taskObject = {
+        Task
+      }
+      this.$buefy.modal.open({
+        parent: this,
+        props: taskObject,
+        component: TaskModal,
+        hasModalCard: true,
+        canCancel: false,
+      })
+    },
+
+    loadReportModules: async function(){
+      try{
+        var res = await this.$axios.post('/api/getModuleFilters', { 'corporationID': this.user.corporationID })
+        if( !res.data.success ){
+          throw res.data.error
+        }
+        console.log(res.data)
+        this.reportModules = res.data.result
+      }catch(e){
+        console.log(e)
+        this.$buefy.snackbar.open({
+          message: e,
+          type: 'is-danger'
+        })
+      }
+    }
+  },
+}
+</script>

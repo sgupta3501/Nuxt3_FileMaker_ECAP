@@ -1,0 +1,11 @@
+﻿Ensured build.transpile for Oruga
+login.vue already sets layout meta
+forgotPassword.vue already sets layout meta
+resetPassword.vue already sets layout meta
+Guarded browser globals in index.vue
+Guarded browser globals in zzzindex.vue
+Guarded browser globals in index.vue
+
+Buefy-like tags found in /pages: 
+If a tag renders plain, add an alias in plugins\01-buefy-aliases.ts.
+

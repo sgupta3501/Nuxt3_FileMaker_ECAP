@@ -1,0 +1,41 @@
+// nuxt3/plugins/primevue.client.ts
+import { defineNuxtPlugin } from 'nuxt/app'
+import PrimeVue from 'primevue/config'
+import Aura from '@primevue/themes/aura'
+
+// PrimeVue components you actually use in index.vue right now
+import DataTable from 'primevue/datatable'
+import Column from 'primevue/column'
+import InputText from 'primevue/inputtext'
+import InputSwitch from 'primevue/inputswitch'
+import Button from 'primevue/button'
+import Dialog from 'primevue/dialog'
+import Toast from 'primevue/toast'
+import ToastService from 'primevue/toastservice'
+
+// ✅ PrimeIcons for PrimeVue 4.x
+import 'primeicons/primeicons.css'
+
+export default defineNuxtPlugin((nuxtApp) => {
+  // install PrimeVue + ToastService with theme config
+  nuxtApp.vueApp.use(PrimeVue, {
+    theme: {
+      preset: Aura,
+      options: {
+        darkModeSelector: '.dark-mode'
+      }
+    },
+    ripple: true
+  })
+
+  nuxtApp.vueApp.use(ToastService)
+
+  // register global components
+  nuxtApp.vueApp.component('DataTable', DataTable)
+  nuxtApp.vueApp.component('Column', Column)
+  nuxtApp.vueApp.component('InputText', InputText)
+  nuxtApp.vueApp.component('InputSwitch', InputSwitch)
+  nuxtApp.vueApp.component('PButton', Button)
+  nuxtApp.vueApp.component('Dialog', Dialog)
+  nuxtApp.vueApp.component('Toast', Toast)
+})

@@ -1,0 +1,710 @@
+<template>
+  <section class="section">
+  <transition name="fade" mode="out-in" >
+    <div v-if="!isLoading">
+    <div class="titleBar">
+      <p class="title">Tasks</p>
+      <o-input v-model="taskNameFilter" 
+        placeholder="Search..."
+        type="search"
+        icon="magnify"
+        class="masterFilter"/>
+    </div>
+    <div class="mainCard">
+        <button class="mobile-filter-toggle" @click="toggleMobileFilter"><p class="filterButton">Tap to Filter...</p></button>
+        <div class="filterBar" :class="{'filter-menu-open':showFilterMenu}">
+            <div class="description">
+                Filter Tasks
+            </div>
+            <div class="archiveFilters">
+              <o-checkbox v-model="showCompletedTask">
+                  Show Completed
+              </o-checkbox>
+            </div>
+            <!-- <div class="reportTypes" v-if="reportModules.length">
+                <ul>
+                    <li class="reportModules" v-for="reportModule in reportModules" :key="reportModule.__kptID">
+                        <a @click="updateReportModule(reportModule.__kptID, reportModule.moduleName)" :style="{ 'font-weight': boldText(reportModule.__kptID, activeId) }">
+                            {{reportModule.moduleName}}
+                        </a>
+                        <ul v-if="reportModule.__kptID == activeId">
+                            <li class="reportSubgroup" v-for="reportGroup in reportModule.reportGroup" :key="reportGroup.__kptID">
+                                <a @click="updateReportGroup(reportGroup.reportGroupName, reportGroup.reportGroupId)" :style="{ 'font-weight': boldText(reportGroup.reportGroupName, reportGroupName) }">
+                                    {{reportGroup.reportGroupName}}
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+                </ul>
+            </div> -->
+            <div class="dateRangeFilters">
+                Start Date
+                <o-field>
+                  <o-datepicker
+                      v-model="dateRangeStart"
+                      placeholder="Start Date"
+                      icon="calendar-today">
+                  </o-datepicker>
+                  <p class="control">
+                      <button class="button" @click="dateRangeStart = ''">
+                          <o-icon icon="close"></o-icon>
+                      </button>
+                  </p>
+                </o-field>
+                End Date
+                <o-field>
+                  <o-datepicker
+                      v-model="dateRangeEnd"
+                      placeholder="End Date"
+                      icon="calendar-today">
+                  </o-datepicker>
+                  <p class="control">
+                    <button class="button" @click="dateRangeEnd = ''">
+                        <o-icon icon="close"></o-icon>
+                    </button>
+                  </p>
+                </o-field>
+            </div>
+            <div class="facilityList">
+                <!-- <ul>
+                    <li class="faci" v-for="(facility) in facilitiesList" :key="facility.__kptID">
+                        <o-checkbox @input="loadPage()" v-model="facility.isFilteredBy">
+                            {{facility.name}}
+                        </o-checkbox>
+                    </li>
+                </ul> -->
+                <div>
+                  Facility
+                  <multiselect 
+                    v-model="selectedFacilities" 
+                    :options="facilitiesList"                     
+                    track-by="__kptID"
+                    :custom-label="customLabel" 
+                    :closeOnSelect="false"
+                    :multiple="true"
+                    :hideSelected="true"
+                    @close="loadPage()"
+                    >
+                    <template slot="option" slot-scope="props">
+                      <div class="option__desc">
+                        <p class="option__title">{{ props.option.name }}</p>
+                        <p class="option__small">{{ props.option.addrCity }}, {{ props.option.addrState }}</p>
+                      </div>
+                    </template>
+                    <template slot="tag" slot-scope="{option, remove}">
+                      <div class="multiselect__tag" >
+                        <p class="option__title">{{ option.name.substring(0,30) }}</p>
+                        <p class="option__small">{{ option.addrCity }}, {{ option.addrState }}</p>
+                        <i aria-hidden="true" tabindex="1" class="multiselect__tag-icon" @click="remove(option), loadPage()"></i>
+                      </div>
+                    </template>
+                  </multiselect>
+                </div>
+            </div>
+        </div>
+        <div class="searchResults">
+            <div class="hits">
+                Tasks ({{totalFound}} Results)
+            </div>
+            <div class="activeFilters">
+                <Tag :facilitiesList="activeFilters" @remove-tag="removeTag" :key="componentKey"></tag>
+            </div>
+            <div class="resultsList">
+                <o-table :data="tasks"
+                    backend-pagination
+                    paginated
+                    backend-sorting
+                    hoverable
+                    :loading="loading"
+                    :pagination-simple="false"
+                    :per-page="resultsPerPage"
+                    :total="totalFound"
+                    :current-page="currentPage"
+                    @page-change="changePage"
+                    @sort="onSort"
+                    :default-sort="[sortField, sortOrder]" 
+                    :default-sort-direction="defaultSortOrder" 
+                >
+                <template slot-scope="props">
+                    <o-table-column field="dueDate" label="Due Date" width="100" sortable>
+                      {{props.row.dueDate}}
+                      <p class ="subHead">{{ $dayjs(props.row.dueDate).fromNow() }}</p>
+                    </o-table-column>
+                    <o-table-column field="salespersonName" label="Account Manager" subheading="Assigned To" width="120" sortable>
+                        {{ props.row.salespersonName }}
+                        <p class ="subHead">{{ props.row.assignedName }}</p>
+                    </o-table-column>
+                    <o-table-column field="taskName" label="Name" subheading="Facility" width="120" sortable>
+                        {{ props.row.taskName }}
+                        <p class ="subHead">{{ props.row.facilityName}}</p>
+                    </o-table-column>   
+                    <o-table-column field="zctStatus" label="Status" width="120" sortable>
+                        {{ props.row.zctStatus }}
+                    </o-table-column>
+                    <o-table-column field="Open" label="" width="120" numeric>
+                        <o-button @click="openModal(props.row)" type="is-primary" icon-right="menu"/>
+                    </o-table-column>                     
+                </template>
+                <template slot="empty">
+                    <section class="section" v-if="!loading">
+                        <div class="content has-text-grey has-text-centered">
+                            <p>
+                                <o-icon
+                                    icon="alert-decagram"
+                                    size="is-large">
+                                </o-icon>
+                            </p>
+                            <p v-if="!reportGroupName && !dateRangeEnd && !dateRangeStart && !taskNameFilter && !showCompletedTask && selectedFacilities.length == 0">Nothing here.</p>
+                            <p v-else>No matches against your search criteria.</p>
+                        </div>
+                    </section>
+                </template>
+                </o-table>
+            </div>
+        </div>
+    </div>
+    </div>
+    <loader v-else :color="' #002747'" :borderWidth="5" :duration="1.5" :size="25" :background="''"/>
+  </transition>
+  </section>
+</template>
+
+<style scoped>
+
+.subHead{
+  color: rgba(163,166,180,1)
+}
+
+a{
+  color: black;
+}
+
+.titleBar{
+  display: flex;
+}
+
+.title{
+  flex: 0 0 65%
+}
+
+.masterFilter{
+  flex: 1
+}
+
+.detailView{
+    padding: 0 0 0 0;
+}
+
+.control {
+    padding-bottom: 10px;
+}
+
+.filters{
+    padding: 0 0 0 3px;
+    margin: 0;
+
+}
+.filtersList {
+  display: inline-block;
+  background-color: #0e3069;
+  color: white;
+  padding: 2px 5px;
+  font-family: sans-serif;
+  font-size: 12px;
+  border: 1px solid #aaa;
+  border-radius: 4px;
+  margin-top:3px;
+  margin-right: 5px;
+  margin-bottom: 5px;
+}
+
+.hits{
+    padding-bottom: 12px;
+}
+
+.reportSubgroup{
+    padding-left: 10px;
+}
+
+.reportTypes{
+    width: 100%;
+    padding: 20px;
+    border-bottom: 1px solid #F1F1F3; 
+}
+
+.dateRangeFilters{
+    width: 100%;
+    padding: 20px;  
+    border-bottom: 1px solid #F1F1F3;  
+}
+
+.archiveFilters{
+    width: 100%;
+    padding: 20px;  
+    border-bottom: 1px solid #F1F1F3;  
+}
+
+.description{
+    width: 100%;
+    padding: 20px;
+    border-bottom: 1px solid #F1F1F3; 
+}
+
+.facilityList{
+    width: 100%;
+    padding: 20px;
+}
+
+.filterBar{
+    /* flex: 0 0 25%; */
+    border-right: 1px solid #F1F1F3;
+}
+
+.searchResults{
+    padding: 15px;
+    flex: 1;
+}
+
+.mainCard{
+  display: flex;
+  background-color: white;
+  box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.2), 0 6px 20px 0 rgba(0, 0, 0, 0.19);
+}
+
+.section{
+  margin: 30px;
+  padding: 0 0 0 0;
+}
+
+</style>
+
+<script>
+import Card from '~/components/Card'
+import page from "~/layouts/default"
+import {mapState} from 'vuex'
+import {mapMutations} from 'vuex'
+import Tag from '~/components/Tag'
+import TaskModal from '~/components/taskModal'
+import Multiselect from 'vue-multiselect'
+import loader from '@/components/Loader.vue'
+
+
+export default {
+  name: 'tasks',
+  layout: 'default',
+  middleware:['protected', 'limitedView', 'newPassword', 'navScript'],
+
+  data(){
+    return{
+      componentKey: 0,
+      loading: true,
+      taskNameFilter: null,
+      reportModules:[
+          {
+            reportTemplates: null,
+          }
+      ],
+      reportGroupName: null,
+      activeId: null,
+      activeName: null,
+      totalFound: 0,
+      resultsPerPage: 10,
+      currentPage: 1,
+      showCompletedTask: false,
+      tasks: [],
+      facilitiesList: [],
+      taskFoundCount: 0,
+      dateRangeStart: null,
+      dateRangeEnd: null,
+      showFilterMenu: false,
+      sortField: "dueDate",
+      sortOrder: "ascend",
+      defaultSortOrder: 'ascend',
+      selectedFacilities: [],
+      reportGroupID: null,
+      isLoading: true,
+    }
+  },
+
+  head(){
+    return{
+      title: "eCAP® | Tasks"
+    }
+  },
+
+  components: {
+      Tag, Multiselect, TaskModal, loader
+  },
+
+  computed: {
+    ...mapState(['user', 'facilities', 'ui']),
+
+    searchCritera(){
+      var forceUpdate = this.componentKey
+
+      if(!this.dateRangeStart && !this.dateRangeEnd){
+        var filterDate = ''
+      }
+      else if (!this.dateRangeStart && this.dateRangeEnd){
+        var filterDate = '...' + this.dateRangeEnd.toLocaleDateString() 
+      }
+      else if (this.dateRangeStart && !this.dateRangeEnd){
+        var filterDate = this.dateRangeStart.toLocaleDateString() + '...'
+      }
+      else if (this.dateRangeStart && this.dateRangeEnd){
+        var filterDate = this.dateRangeStart.toLocaleDateString() + '...' + this.dateRangeEnd.toLocaleDateString()
+      } 
+
+      // var filterFacilities = !this.selectedFacilities.length ? this.selectedFacilities : this.facilitiesList
+      if(this.selectedFacilities.length || this.user.userType != "User"){
+        var filterFacilities = this.selectedFacilities
+      }else {
+        var filterFacilities = this.facilitiesList 
+      }
+
+      var filterCompleted = this.showCompletedTask ? '' : '='
+      var filterTaskName = this.taskNameFilter ? this.taskNameFilter : ''
+      // var filterReportGroup = this.reportGroupID ? this.reportGroupID : ''
+      var filterActiveID = this.activeId ? this.activeId : ''
+      var i = 0;
+      var request = {
+          page: this.currentPage,
+          limit: this.resultsPerPage,
+          sortField: this.sortField,
+          sortOrder: this.sortOrder,
+          query: [],
+      }
+      do {
+          let facilityID = filterFacilities.length ? filterFacilities[i].__kptID : ''
+          let obj = { 
+              '_kftCorporationID': this.user.corporationID,
+              'isCompleted': filterCompleted, 
+              '_kftFacilityID': facilityID,
+              'taskName': filterTaskName,
+              'dueDate': filterDate,
+              // 'zctReportModuleIDWeb': filterActiveID,
+              // 'zctReportGroupIDWeb': filterReportGroup,
+              'zctWebTaskState': this.ui.stateFilter,
+              'zctWebTaskRegion': this.ui.regionFilter,
+              'zcnWebIsFacilityActive': 1
+          }
+          request.query.push(obj)
+          i++;
+      }
+      while (i < filterFacilities.length);
+
+      return request
+    },
+
+    pageCount(){
+      return Math.ceil(this.totalFound / this.resultsPerPage)
+    },
+
+    activeFilters(){
+      var filters = [];
+      var forceUpdate = this.componentKey
+
+      //completed filter
+      if (this.showCompletedTask) {
+          var obj = {
+              'name': 'Completed',
+              'type' : 'isCompleted',
+              'key' : 'isCompleted'
+          }
+          filters.push(obj)
+      }
+
+      //report modules filter
+      // var groupName = this.reportGroupName ? ": " + this.reportGroupName : ''
+      // if (this.activeId) {
+      //     var obj = {
+      //         'name' : this.activeName + groupName,
+      //         'type' : 'reportModules',
+      //         'key' : this.activeId
+      //     }
+      //     filters.push(obj)
+      // }
+
+      //location filters
+      this.selectedFacilities.forEach((facility)=>{
+        var obj = { 
+                'name': facility.name,
+                'type' : 'location',
+                'key' : facility.__kptID
+            }
+            filters.push(obj)
+      })
+
+      //date range filter
+      if(!this.dateRangeStart && !this.dateRangeEnd){
+      var filterDate = ''
+      }
+      else if (!this.dateRangeStart && this.dateRangeEnd){
+      var filterDate = 'Before ' + this.dateRangeEnd.toLocaleDateString() 
+      }
+      else if (this.dateRangeStart && !this.dateRangeEnd){
+      var filterDate = 'After ' + this.dateRangeStart.toLocaleDateString()
+      }
+      else if (this.dateRangeStart && this.dateRangeEnd){
+      var filterDate = 'Between ' + this.dateRangeStart.toLocaleDateString() + ' and ' + this.dateRangeEnd.toLocaleDateString()
+      } 
+      if (filterDate) {
+          var obj = {
+              'name' : filterDate,
+              'type' : 'dateRange',
+              'key' : 'dateRange'
+          }
+          filters.push(obj)
+      }
+      return filters
+    },
+
+    fireFilter(){
+      //this calc exists to create a watcher for when the global filters change.
+      return this.ui.regionFilter + this.ui.stateFilter
+    }
+  },
+
+  props: [
+    'id'
+  ],
+
+  mounted(){
+    this.loadPageData()
+    // this.loadPage(),
+    // this.loadSubData()
+  },
+
+  watch: {
+    showCompletedTask: function (){
+      var newUI = {...this.ui}
+      newUI.showCompletedTask = this.showCompletedTask
+      this.SET_UI(newUI)
+      this.loadPage()
+    },
+
+    //these are all events that would fire the search filter
+    // reportGroupName(){
+    //   this.currentPage = 1
+    //   this.loadPage()
+    // },
+
+    taskNameFilter(){
+      this.currentPage = 1
+      this.loadPage()
+    },
+
+    dateRangeStart(){
+      this.currentPage = 1
+      this.loadPage()
+    },
+
+    dateRangeEnd(){
+      this.currentPage = 1
+      this.loadPage()
+    },
+
+    activeId(){
+      this.currentPage = 1
+      this.loadPage()
+    },
+
+    fireFilter(){
+      this.currentPage = 1
+      this.loadPage()
+      this.loadFacilities()
+    }
+  },
+
+  methods: {
+    ...mapMutations([
+      'SET_UI'
+    ]),
+
+    loadPage: async function() {
+
+      this.componentKey++
+      this.loading = true
+      var url = encodeURI ( "/api/tasks" ) ;
+
+      await this.$axios.post(url, this.searchCritera)
+        .then(({data}) => {
+          this.tasks = data.data ? data.data : [] ;
+          this.totalFound = data.foundCount ;
+      }) ;
+      this.loading = false
+    },
+
+    loadSubData: async function(){
+      //load facilities
+      this.loadFacilities()
+      // var facilitiesList = this.facilities
+      // this.facilitiesList = facilitiesList.map((facility) => {
+      //     return{...facility, isFilteredBy: false}
+      // })
+
+      //load report modules
+      var url = encodeURI ( "/api/corporation" ) ;
+
+      await this.$axios.post(url, { corporationID: this.user.corporationID} )
+        .then(({data}) => {
+          // if (this.isLimitedView){
+          //     var results = data.data[0].zctCorporationReportGroupsLimitedJSON ? JSON.parse (data.data[0].zctCorporationReportGroupsLimitedJSON ): [];
+          // }
+          // else{
+          //     var results = data.data[0].zctCorporationReportGroupsJSON ? JSON.parse (data.data[0].zctCorporationReportGroupsJSON ): [];
+          // }
+          this.reportModules = results.reportModules
+      }) ;
+    },
+
+    loadFacilities(){
+      this.facilitiesList = {...this.facilities}
+
+      var tempFacility = this.user.allFacilities
+      this.facilitiesList = []
+      var newArray = []
+      var i = 0
+      tempFacility.forEach((currentFacility) => {
+        if ((this.ui.regionFilter == "" || this.ui.regionFilter == undefined) && (this.ui.stateFilter == "" || this.ui.stateFilter == undefined)) {
+          //if both filters are empty, include them all
+          currentFacility.isFilteredBy = false;
+          newArray.push(currentFacility)
+        }
+        else if(this.ui.regionFilter && this.ui.stateFilter == "" && this.ui.regionFilter == currentFacility.addrRegion){
+          //only filter by the region
+          currentFacility.isFilteredBy = false;
+          newArray.push(currentFacility)
+        }
+        else if (this.ui.regionFilter == "" && this.ui.stateFilter && this.ui.stateFilter == currentFacility.addrState){
+          //only filter by the state
+          currentFacility.isFilteredBy = false;
+          newArray.push(currentFacility)
+        }
+        else if (currentFacility.addrRegion == this.ui.regionFilter && currentFacility.addrState == this.ui.stateFilter){
+          //filter by the region and state
+          currentFacility.isFilteredBy = false;
+          newArray.push(currentFacility)
+        }
+      });
+      
+      this.facilitiesList = newArray
+    },
+
+    // updateReportModule(param, name){
+
+    //     if (param == this.activeId ) {
+    //       this.activeId = null
+    //       this.reportGroupID = null    
+    //       this.activeName = null
+    //     }else{
+    //       this.activeId = param
+    //       this.reportGroupID = null    
+    //       this.activeName = name
+    //     }
+    //     this.reportGroupName = null
+    // },
+
+    // updateReportGroup(param, paramID){
+    //     if (param == this.reportGroupName) {
+    //         this.reportGroupName = null
+    //         this.reportGroupID = null
+    //     }
+    //     else{
+    //         this.reportGroupName = param
+    //         this.reportGroupID = paramID
+    //     }
+    // },
+
+    boldText: function(param1, param2){
+      if (param1 == param2) {
+          return 'bold'
+      }
+      else{
+          return ''
+      }
+    },
+
+    changePage: function(page){
+        this.currentPage = page;
+        this.loadPage()
+    },
+
+    removeTag(facility){
+      if (facility.type == 'isCompleted') {
+        this.showCompletedTask = false
+      }
+      else if (facility.type == 'reportModules') {
+        this.activeId = null            
+        this.activeName = null  
+        this.reportGroupID = null   
+        this.reportGroupName = null
+      }
+      else if (facility.type == 'location') {
+        let index = this.selectedFacilities.findIndex((currenFacility) => {
+          return facility.__kptID == currenFacility.__kptID
+        })
+        this.selectedFacilities.splice(index,1)
+
+        // var i = 0;
+        // this.facilitiesList.forEach((currenFacility) => {
+        //     if (facility.key == currenFacility.__kptID) {
+        //         this.facilitiesList[i].isFilteredBy = false
+        //     }
+        //     i++
+        // });
+      }
+      else if(facility.type == 'dateRange'){
+        this.dateRangeStart = null  
+        this.dateRangeEnd = null
+      }
+
+      this.componentKey++
+      this.loadPage()
+    },
+
+    toggleMobileFilter(){
+        this.showFilterMenu = !this.showFilterMenu
+    },
+
+    onSort(field, order) {
+      this.currentPage = 1
+      this.sortField = field
+      var sortOrder = order == "asc" ? "ascend" : "descend";
+      this.sortOrder = sortOrder
+      this.loadPage()
+    },
+
+    customLabel ({ name, addrState, addrCity }) {
+        return `${name}, ${addrState}, ${addrCity}`
+      },
+
+    openModal(Task){
+      var taskObject = {
+        Task
+      }
+      this.$buefy.modal.open({
+        parent: this,
+        props: taskObject,
+        component: TaskModal,
+        hasModalCard: true,
+        canCancel: false,
+      })
+    },
+
+    async loadPageData(){
+      try{
+        this.isLoading = true,
+        await this.loadPage(),
+        await this.loadSubData()
+      }
+      catch(e){
+        console.log(e)
+      }
+      finally{
+        this.isLoading = false
+      }
+    }
+  },
+}
+</script>

@@ -1,0 +1,782 @@
+@import url('https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@400;700&display=swap');
+
+/*  FORCE LIGHT MODE FOR ALL USERS (OS DARK MODE IGNORED) */
+html, :root {
+  color-scheme: light !important;
+}
+
+/* Optional: force body background if needed */
+html, body {
+    background-color: #F0F0F8 !important;
+    color: black !important;
+}
+
+/* ========================================
+   ISSUE 1: Tooltip classes changed from Buefy to Oruga
+   OLD: .b-tooltip.is-bottom
+   NEW: .b-tooltip.bottom (removed "is-" prefix)
+   ======================================== */
+.b-tooltip.is-primary:after {
+     background: black;
+     color: white;
+}
+
+.b-tooltip.bottom.is-primary:before {
+     border-bottom: 5px solid black;
+}
+
+.is-primary{
+     background-color: #002747 !important;
+}
+
+*{
+     box-sizing: border-box;
+}
+
+.has-text-primary {
+     color: #dbdbdb !important;
+ }
+
+.tabs li a {
+     color: #929292 !important;
+ }
+
+.tabs li.is-active a {
+     border-bottom-color: #B38707 !important;
+     color: #0e3069 !important;
+ }
+
+a.navbar-item:focus, a.navbar-item:focus-within, a.navbar-item:hover, a.navbar-item.is-active, .navbar-link:focus, .navbar-link:focus-within, .navbar-link:hover, .navbar-link.is-active {
+     color:  #B38707 !important;
+}
+
+.select:not(.is-multiple):not(.is-loading)::after {
+     border-color: #0e3069;
+ }
+
+html{
+     background-color: #F0F0f8; 
+     font-family: Source Sans Pro !important;
+}
+
+html, body, #__nuxt, #__layout {
+     font-family: Source Sans Pro;
+     font-style: normal;
+ }
+
+ .mobile-hide-modules td.chevron-cell {
+     background: rgb(245, 246, 250) !important;
+     width: 10px;
+   }
+
+   .mobile-hide-modules thead {
+     display: none;
+   }
+
+a {
+     color: black;
+}
+
+/* ========================================
+   ISSUE 2: Radio buttons - Buefy (.b-radio) vs Oruga (.o-radio)
+   Oruga uses different internal structure
+   SOLUTION: Added .o-radio styles to match Buefy look
+   ======================================== */
+.b-radio.radio input[type=radio] + .check:before {
+     background-color: #0e3069 !important;
+ }
+
+ .b-radio.radio input[type=radio]:checked + .check {
+     border-color: #0e3069;
+ }
+
+/* NEW: Oruga Radio Buttons */
+.o-radio input[type=radio] + .check-mark:before {
+     background-color: #0e3069 !important;
+}
+
+.o-radio input[type=radio]:checked + .check-mark {
+     border-color: #0e3069 !important;
+}
+
+/* ========================================
+   ISSUE 3: Steps component - Buefy (.b-steps) vs Oruga (.o-steps)
+   SOLUTION: Added .o-steps styles
+   ======================================== */
+.b-steps .steps .step-items .step-item.is-active .step-marker {
+    border-color: #0e3069;
+    color: #0e3069;
+}
+
+.b-steps .steps .step-items .step-item.is-previous .step-marker {
+     background-color: #0e3069;
+ }
+
+ .b-steps .steps .step-items .step-item::before, .b-steps .steps .step-items .step-item::after {
+     background: -webkit-gradient(linear, right top, left top, color-stop(50%, #dbdbdb), color-stop(50%, #0e3069));
+     background: linear-gradient(to left, #dbdbdb 50%, #0e3069 50%);
+     background-size: 200% 100%;
+     background-position: right bottom;
+ }
+
+/* NEW: Oruga Steps */
+.o-steps .step-item.is-active .step-marker {
+    border-color: #0e3069 !important;
+    color: #0e3069 !important;
+}
+
+.o-steps .step-item.is-previous .step-marker {
+     background-color: #0e3069 !important;
+}
+
+.o-steps .step-item::before, 
+.o-steps .step-item::after {
+     background: -webkit-gradient(linear, right top, left top, color-stop(50%, #dbdbdb), color-stop(50%, #0e3069));
+     background: linear-gradient(to left, #dbdbdb 50%, #0e3069 50%);
+     background-size: 200% 100%;
+     background-position: right bottom;
+}
+
+.stepBody .label {
+     color: #363636;
+     display: block;
+     font-size: small;
+     font-weight: normal;
+}
+
+.upcomingTasks tr{
+     cursor: pointer;
+   }
+   
+
+ .button:focus, .button.is-focused {
+     border-color:  #002747;
+ }
+
+tr .th-wrap {
+     color: #585858;
+ }
+
+tr.is-subheading .th-wrap {
+     font-weight: lighter;
+     font-size: 16px;
+     margin-top: -16px;
+     color: gray;
+ }
+
+/* tr{
+     height: 75px;
+} */
+
+.redIcon i.mdi.mdi-alert-circle.mdi-24px {
+    color: #FF7285;
+}
+
+.yellowIcon i.mdi.mdi-help-circle.mdi-24px {
+     color: #FFCA83;
+ }
+
+ .greenIcon i.mdi.mdi-check-circle.mdi-24px {
+     color: #4AD991;
+ }
+
+.facility-search-bar-show input.input {
+     border-radius: 0 !important;
+ }
+
+.detailView {
+     width: 100%;
+     padding: 0 30px;
+}
+
+.container{
+      margin: 0 auto;
+}
+
+.mainCard{
+     background-color: white;
+     box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.2), 0 6px 20px 0 rgba(0, 0, 0, 0.19);
+     min-height: 600px;
+}
+
+.pagination-link.is-current {
+     background-color: #0e3069 !important;
+     border-color: #0e3069 !important;
+     color: white;
+ }
+
+.nuxt-progress {
+     display: none;
+}
+
+.mobile-report-modules{
+     display: none;
+     border: none;
+     background: none;
+     color: white;
+     padding: 5px; 
+}
+
+.mobile-menu-toggle{
+     display: none;
+     border: none;
+     background: none;
+     color: white;
+     padding: 11px;
+}
+
+.mobile-filter-toggle{
+     display: none;
+     border: none;
+     background: none;
+     color: white;
+}
+
+/* ========================================
+   ISSUE 4: Form inputs - focus states need Oruga classes
+   SOLUTION: Added .o-input, .o-select, .o-textarea styles
+   ======================================== */
+.input:focus, .taginput .taginput-container.is-focusable:focus, .textarea:focus, .select select:focus, .is-focused.input, .taginput .is-focused.taginput-container.is-focusable, .is-focused.textarea, .select select.is-focused, .input:active, .taginput .taginput-container.is-focusable:active, .textarea:active, .select select:active, .is-active.input, .taginput .is-active.taginput-container.is-focusable, .is-active.textarea, .select select.is-active {
+     border-color: #B38707;
+     -webkit-box-shadow: 0 0 0 0.125em rgba(179, 136, 7, 0.295);
+     box-shadow: 0 0 0 0.125em rgba(179, 136, 7, 0.295);
+ }
+
+/* NEW: Oruga Input Focus */
+.o-input:focus, 
+.o-textarea:focus, 
+.o-select select:focus,
+.o-input.is-focused,
+.o-textarea.is-focused,
+.o-select.is-focused {
+     border-color: #B38707 !important;
+     -webkit-box-shadow: 0 0 0 0.125em rgba(179, 136, 7, 0.295) !important;
+     box-shadow: 0 0 0 0.125em rgba(179, 136, 7, 0.295) !important;
+}
+
+/* ========================================
+   ISSUE 5: Switch component - Buefy vs Oruga
+   SOLUTION: Added .o-switch styles
+   ======================================== */
+.switch input[type=checkbox]:checked + .check {
+     background: #B38707;
+}
+
+.switch:hover input[type=checkbox]:checked + .check {
+     background: #B38707;
+}
+
+/* NEW: Oruga Switch */
+.o-switch input[type=checkbox]:checked + .check-mark {
+     background: #B38707 !important;
+}
+
+.o-switch:hover input[type=checkbox]:checked + .check-mark {
+     background: #B38707 !important;
+}
+
+.table thead {
+     background-color: rgb(245, 246, 250);
+     height: 20px;
+}
+
+.search-field .control.is-clearfix {
+     height: 100%;
+ }
+
+.search-field input.input {
+     height: 100%;
+ }
+
+ button.button.filter-clear {
+     height: 100%;
+ }
+
+.table thead td, .table thead th {
+     border-width: 0 0 0px;
+     color: rgba(163,166,180,1);
+ }
+
+/* ========================================
+   ISSUE 6: Checkbox component - Buefy vs Oruga
+   SOLUTION: Added .o-checkbox styles
+   ======================================== */
+.b-checkbox.checkbox input[type=checkbox]:checked + .check {
+     border-color: #B38707 !important;
+     background-color: #B38707 !important;
+ }
+
+ .b-checkbox.checkbox:hover input[type=checkbox]:not(:disabled) + .check {
+     border-color: #B38707;
+ }
+
+/* NEW: Oruga Checkbox */
+.o-checkbox input[type=checkbox]:checked + .check-mark {
+     border-color: #B38707 !important;
+     background-color: #B38707 !important;
+}
+
+.o-checkbox:hover input[type=checkbox]:not(:disabled) + .check-mark {
+     border-color: #B38707 !important;
+}
+
+ .filterButton {
+     color: white;
+     font-size: 2rem;
+     font-weight: 600;
+     line-height: 1.125;
+ }
+
+ .filterTitleMobile{
+      display: none;
+ }
+
+/* ========================================
+   ISSUE 7: Modal z-index - needs Oruga class
+   SOLUTION: Added .o-modal styles
+   ======================================== */
+ .modal.is-active {
+     z-index: 101;
+ }
+
+/* NEW: Oruga Modal */
+.o-modal.is-active {
+     z-index: 101 !important;
+}
+
+ .headerFilters{
+     display: flex;
+     padding-left: 10px;
+     padding-top: 15px;
+   }
+
+   .headerFiltersMobile{
+     display: none;
+
+   }
+
+ td.subsummary{
+     background: rgb(245, 246, 250) !important;
+}
+
+/* Multiselect*/
+.option__title {
+     font-size: 14px;
+     font-weight: bold;
+ }
+ 
+ .option__small {
+     font-size: 12px;
+ }
+ 
+ .multiselect {
+     max-width: 250px;
+ }
+
+ .multiselect__content-wrapper{
+   width: 380px !important;
+   box-shadow: #0000006b 0px 0px 10px;
+ }
+
+ .multiselect__option--highlight:after {
+     content: '' !important;
+ }
+
+ .multiselect__select {
+     display: none !important;
+ }
+
+ .multiselect__tags {
+     padding: 8px 8px 0 8px !important;
+ }
+
+ .multiselect__tag-icon{
+      margin-top: 5px;
+     height: 20px;
+ }
+
+ .multiselect__tag-icon:after {
+     color: black; 
+ }
+
+ .multiselect__tag-icon:focus, .multiselect__tag-icon:hover {
+     background: #af7c21 !important;
+ }
+
+ .multiselect__tag {
+     display: block;
+     background: #fff !important;
+     color: black !important;
+     width: 100%;
+ }
+
+ .multiselect__option--highlight {
+     background: #0e2f68 !important;
+ }
+ 
+
+
+@media (max-width: 800px) {
+
+     .mainCard {
+          display: block !important;
+     }
+
+     .contentInfo {
+          display: block !important;
+     }
+
+     .filterBar {
+          display: block !important;
+          
+     }
+     
+     .headerFiltersMobile{
+          display: flex;
+          padding-left: 10px;
+          padding-top: 15px;
+        }
+
+     .searchResults {
+          display: block !important;
+     }
+
+     .clearFilters {
+          display: none;
+     }
+
+     .filterTitle{
+          display: none;
+        }
+
+        .filterTitleMobile{
+          display: block;
+          padding-left: 15px;
+          color: white;
+        }
+
+     .regionSearch{
+          display: none;
+        }
+
+     .stateSearch{
+          display: none;
+     }
+
+     .side-menu{
+         max-height:0;
+         position: fixed;
+         overflow: hidden;
+         transition: all .5s;
+         display: block;
+         right: 0;
+         left: 0;
+     }
+
+     .registration-mark{
+          display: none;
+     }
+
+     .mobile-menu-toggle{
+          display: block;
+     }
+
+     .mobile-report-modules{
+          display: block;
+     }
+
+     .reportModsBody{
+          display: none;
+     }
+
+     .mobile-hide-modules{
+          display: none;
+     }
+
+     .masterDetail{
+          padding: 0px;
+     }
+
+     .mobile-filter-toggle{
+          display: block;
+          height: 50px;
+          width: 100%;
+          background: #0C2B5E;
+     }
+
+     .nav-left{
+          min-width: auto !important;
+          padding: 0 !important;
+     }
+
+     .side-menu-open{       
+          max-height: 600px;
+     }
+
+     .filterBar{
+          max-height:0;
+
+          overflow: hidden;
+          transition: all .5s;
+          display: block;
+          right: 0;
+          left: 0;
+      }
+
+     .filter-menu-open{       
+          max-height: 600px;
+     }
+
+     .menu-list {
+          width: 100% !important;          
+     }
+
+     .contentInfo {
+          display: block !important;
+     }
+
+     .upcomingTasks {
+          margin-right: 0 !important;
+          margin-bottom: 20px;
+     }
+
+  }
+
+/* ========================================
+   ISSUE 8: Oruga Table - Missing styles to match Buefy table
+   OLD: Buefy had .table class with built-in styling
+   NEW: Oruga uses .o-table with different structure
+   SOLUTION: Complete table styling overhaul
+   ======================================== */
+
+/* Outer container acts like .table.is-fullwidth */
+.o-table {
+  width: 100%;
+}
+
+/* Inner <table> element */
+.o-table__table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+/* HEADER ROW – same grey bar + text color as Nuxt2 */
+.o-table__table thead {
+  background-color: rgb(245, 246, 250) !important;
+}
+
+.o-table__table thead th {
+  border-width: 0 0 0px !important;
+  color: rgba(163, 166, 180, 1) !important;
+  font-weight: 600 !important;
+  padding: 12px 16px !important;
+}
+
+/* BODY CELLS – spacing like Nuxt2 */
+.o-table__table tbody td {
+  padding: 14px 16px !important;
+}
+
+/* HOVER ROW – light grey on hover */
+.o-table--hoverable .o-table__table tbody tr:hover {
+  background-color: #f5f6fa !important;
+}
+
+/* CLICKABLE ROWS */
+.o-table__table tbody tr.is-clickable {
+     cursor: pointer;
+}
+
+/* SORT ICON – small and slightly faded */
+.o-table .o-sortable::after {
+  margin-left: 6px !important;
+  opacity: 0.7;
+}
+
+/* ========================================
+   ISSUE 9: Oruga Pagination - Missing current page styling
+   SOLUTION: Added .o-pagination styles
+   ======================================== */
+.o-pagination__link.is-current,
+.o-pagination__link.is-current:focus,
+.o-pagination__link.is-current:hover {
+  background-color: #0e3069 !important;
+  border-color: #0e3069 !important;
+  color: #ffffff !important;
+}
+
+/* ========================================
+   ISSUE 10: Oruga Tabs - Missing active state styling
+   SOLUTION: Added .o-tabs styles
+   ======================================== */
+.o-tabs .tab-item a {
+  color: #929292 !important;
+}
+
+.o-tabs .tab-item.is-active a {
+  border-bottom-color: #B38707 !important;
+  color: #0e3069 !important;
+}
+
+/* ========================================
+   ISSUE 11: Oruga Button - Missing primary button styles
+   SOLUTION: Added .o-button styles
+   ======================================== */
+.o-button.is-primary {
+  background-color:  #002747 !important;
+  border-color:  #002747 !important;
+  color: white !important;
+}
+
+.o-button.is-primary:hover {
+  background-color: #0a2050 !important;
+  border-color: #0a2050 !important;
+}
+
+.o-button:focus, 
+.o-button.is-focused {
+  border-color: #0F2F69 !important;
+}
+
+/* ========================================
+   ISSUE 12: Oruga Inputs/Selects/Datepickers - Base styling
+   SOLUTION: Match Buefy input appearance
+   ======================================== */
+.o-input,
+.o-select select,
+.o-textarea,
+.o-datepicker .o-input {
+  background: #ffffff !important;
+  border: 1px solid #dbdbdb !important;
+  height: 40px !important;
+  border-radius: 4px !important;
+  padding: 8px 12px !important;
+}
+
+.o-textarea {
+  height: auto !important;
+  min-height: 80px !important;
+}
+
+/* ========================================
+   ISSUE 13: Filter sidebar sections - Missing borders
+   SOLUTION: Add spacing and borders like Nuxt2
+   ======================================== */
+.filterBar > .description,
+.filterBar > .archiveFilters,
+.filterBar > .dateRangeFilters,
+.filterBar > .facilityList {
+  padding: 20px 0;
+  border-bottom: 1px solid #F1F1F3;
+}
+
+/* ========================================
+   ISSUE 14: Master filter search input
+   SOLUTION: Proper sizing for header search
+   ======================================== */
+.masterFilter {
+  width: 100%;
+  max-width: 280px;
+  margin-left: auto;
+}
+
+.masterFilter .o-input {
+  width: 100%;
+}
+
+/* FIX 1: Search input icon spacing */
+.masterFilter .o-input__icon-left {
+  pointer-events: none;
+}
+
+/* FIX 2: Datepicker button consistency */
+.dateRangeFilters .button {
+  background: #f5f5f5 !important;
+  border-color: #dbdbdb !important;
+}
+
+/* FIX 3: Table subheadings (manual render needed - see Vue fix below) */
+
+/* FIX 4: Oruga button icon sizing */
+.o-button .o-icon {
+  font-size: 1.25rem !important;
+}
+
+
+
+/* ========================================
+   FORCE LIGHT MODE - Override Bulma Dark Mode
+   MUST BE AT BOTTOM TO WIN CSS CASCADE
+   ======================================== */
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    /* Override Bulma v1 auto-dark variables */
+    --bulma-scheme-main-l: 100% !important;
+    --bulma-scheme-main-bis-l: 98% !important;
+    --bulma-scheme-main-ter-l: 96% !important;
+    --bulma-background-l: 96% !important;
+    --bulma-text-l: 20% !important;
+    --bulma-text-strong-l: 13% !important;
+    --bulma-border-l: 86% !important;
+    
+    /* Additional Bulma dark mode overrides */
+    --bulma-white-on-scheme-l: 100% !important;
+    --bulma-black-on-scheme-l: 0% !important;
+    --bulma-light-on-scheme-l: 96% !important;
+    --bulma-dark-on-scheme-l: 12% !important;
+    --bulma-text-on-scheme-l: 20% !important;
+    
+    color-scheme: light !important;
+  }
+
+  html, body {
+    background-color: #F0F0F8 !important;
+    color: #000 !important;
+  }
+  
+  /* Force select dropdowns to stay light */
+  .select select,
+  .o-select select {
+    background-color: white !important;
+    color: #363636 !important;
+  }
+  
+  /* Only force generic buttons without classes */
+  .button:not([class*="is-"]),
+  .o-button:not([class*="is-"]) {
+    background-color: white !important;
+    color: #363636 !important;
+    border-color: #dbdbdb !important;
+  }
+
+  /* Keep primary buttons blue */
+  .button.is-primary,
+  .o-button.is-primary {
+    background-color: #3273dc !important;
+    color: white !important;
+    border-color: #3273dc !important;
+  }
+
+  /* Keep light/grey buttons */
+  .button.is-light,
+  .o-button.is-light {
+    background-color: whitesmoke !important;
+    color: rgba(0, 0, 0, 0.7) !important;
+    border-color: #dbdbdb !important;
+  }
+  
+  /* Force inputs to stay light */
+  .input, .o-input,
+  .textarea, .o-textarea {
+    background-color: white !important;
+    color: #363636 !important;
+  }
+  
+  /* Force table cells to stay light */
+  .table td, .table th,
+  .o-table__table td, .o-table__table th {
+    background-color: white !important;
+    color: #363636 !important;
+  }
+}

@@ -1,0 +1,172 @@
+<template>
+  <ais-instant-search-ssr>
+    <!-- <ais-search-box /> -->
+    <!-- <ais-stats /> -->
+    <div class="leftBar">
+      <ais-refinement-list attribute="reportModule" />
+    </div>
+    <div class="searchResults">
+      <ais-hits>
+          <ul slot-scope="{ documents }">
+            <li v-for="document in documents" :key="(process.client ? document : {}).__kptID">
+              {{ (process.client ? document : {}).documentName }}
+            </li>
+          </ul>
+        <!-- <template
+          slot="item"
+          slot-scope="{ item }"
+        >
+          <p>
+            <ais-highlight
+              attribute="fileName"
+              :hit="item"
+            />
+          </p>
+          <p>
+            <ais-highlight
+              attribute="reportModule"
+              :hit="item"
+            />
+          </p>
+        </template> -->
+      </ais-hits>
+      <ais-pagination />
+    </div>
+
+  </ais-instant-search-ssr>
+</template>
+
+<style scoped>
+  .ais-InstantSearch.ais-InstantSearch--ssr {
+      height: 100%;
+  }
+
+  .leftBar{
+    height: 100%;
+    width: 20%;
+    float: left;
+  }
+
+  .searchResults{
+    height: 100%;
+    width: 80%;
+    float: left;
+  }
+</style>
+
+<script>
+import 'instantsearch.css/themes/algolia-min.css'
+
+import {
+  AisInstantSearchSsr,
+  AisHierarchicalMenu,
+  AisRefinementList,
+  AisHits,
+  AisHighlight,
+  AisSearchBox,
+  AisStats,
+  AisPagination,
+  createInstantSearch
+} from 'vue-instantsearch'
+import algoliasearch from 'algoliasearch/lite'
+
+import { storeToRefs } from 'pinia'
+import { useAppStore } from '@/store/appStore'
+import { useApi } from '~/composables/useApi'
+
+const searchClient = algoliasearch(
+  'BPVQ8Z8H4E',
+  '884d8a6aecabf3ed84504795f9ce491d'
+)
+
+const { instantsearch, rootMixin } = createInstantSearch({
+  searchClient,
+  indexName: 'documents'
+})
+
+export default {
+  // bridge Pinia + useApi into Options API
+  setup () {
+    const appStore = useAppStore()
+    const { user } = storeToRefs(appStore)
+    const api = useApi()
+
+    return { user, api }
+  },
+
+  data () {
+    return {
+      documents: [],
+      documentFoundCount: null,
+      instantSearchState: null
+    }
+  },
+
+  async asyncData () {
+    return instantsearch
+      .findResultsState({
+        hitsPerPage: 5,
+        disjunctiveFacets: ['reportModule']
+      })
+      .then(() => ({
+        instantSearchState: instantsearch.getState()
+      }))
+  },
+
+  beforeMount () {
+    if (this.instantSearchState) {
+      instantsearch.hydrate(this.instantSearchState)
+    }
+  },
+
+  mixins: [rootMixin],
+
+  components: {
+    AisInstantSearchSsr,
+    AisHierarchicalMenu,
+    AisRefinementList,
+    AisHits,
+    AisHighlight,
+    AisSearchBox,
+    AisStats,
+    AisPagination
+  },
+
+  head () {
+    return {
+      link: [
+        {
+          rel: 'stylesheet',
+          href:
+            'https://cdn.jsdelivr.net/npm/instantsearch.css@7.3.1/themes/algolia-min.css'
+        }
+      ]
+    }
+  },
+
+  mounted () {
+    // optional: still loading docs from your API, now via useApi
+    this.loadDocuments()
+  },
+
+  methods: {
+    async loadDocuments () {
+      if (!this.user || !this.user.corporationID) return
+
+      const url = encodeURI(
+        '/api/documents?corporationID=' + this.user.corporationID
+      )
+
+      try {
+        const { data } = await this.api(url, { method: 'GET', server: false })
+        this.documents = data?.data || []
+        this.documentFoundCount = data?.foundCount || 0
+      } catch (e) {
+        console.log(e)
+        this.documents = []
+        this.documentFoundCount = 0
+      }
+    }
+  }
+}
+</script>

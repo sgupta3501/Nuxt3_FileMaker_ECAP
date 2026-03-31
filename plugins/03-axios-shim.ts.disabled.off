@@ -1,0 +1,21 @@
+﻿import type { FetchOptions } from "ofetch"
+import { defineNuxtPlugin, useRuntimeConfig } from "#app"
+
+export default defineNuxtPlugin(() => {
+  const { public: { apiBase = "/api" } } = useRuntimeConfig()
+
+  // Prepend apiBase when the URL is relative
+  const toUrl = (url: string) =>
+    /^https?:\/\//i.test(url) ? url : `${apiBase}${url.startsWith("/") ? "" : "/"}${url}`
+
+  const core = {
+    get:    (u: string, opt: FetchOptions = {}) => $fetch(toUrl(u), { method: "GET",    ...opt }),
+    post:   (u: string, body?: any, opt: FetchOptions = {}) => $fetch(toUrl(u), { method: "POST", body, ...opt }),
+    put:    (u: string, body?: any, opt: FetchOptions = {}) => $fetch(toUrl(u), { method: "PUT",  body, ...opt }),
+    patch:  (u: string, body?: any, opt: FetchOptions = {}) => $fetch(toUrl(u), { method: "PATCH", body, ...opt }),
+    delete: (u: string, opt: FetchOptions = {})            => $fetch(toUrl(u), { method: "DELETE", ...opt }),
+    head:   (u: string, opt: FetchOptions = {})            => $fetch.raw(toUrl(u), { method: "HEAD", ...opt }),
+  } as const
+
+  return { provide: { axios: core, $axios: core } }
+})

@@ -1,0 +1,20 @@
+﻿import {
+  OButton, OField, OInput, OIcon, ODropdown, ODropdownItem,
+  OModal, OLoading, OTable, OAutocomplete
+} from '@oruga-ui/oruga-next'
+import { defineNuxtPlugin } from '#app'
+
+export default defineNuxtPlugin(({ vueApp }) => {
+  vueApp.component('b-button', OButton)
+  vueApp.component('b-field', OField)
+  vueApp.component('b-input', OInput)
+  vueApp.component('b-icon', OIcon)
+  vueApp.component('b-dropdown', ODropdown)
+  vueApp.component('b-dropdown-item', ODropdownItem)
+  vueApp.component('b-modal', OModal)
+  vueApp.component('b-loading', OLoading)
+  vueApp.component('b-table', OTable)
+  vueApp.component('b-progress')
+  vueApp.component('b-autocomplete', OAutocomplete)
+})
+

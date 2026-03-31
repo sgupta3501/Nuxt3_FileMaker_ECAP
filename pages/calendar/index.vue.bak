@@ -1,0 +1,320 @@
+﻿<script setup>
+definePageMeta({ layout: 'home' })
+</script>
+<script setup>
+definePageMeta({ layout: 'home' })
+</script>
+
+<template>
+  <section>
+    <div class="detailView container">
+    <p class="title">Compliance Calendar</p>
+      <div class="legend">
+        <h3 class="legendTitle">Legend</h3>
+        <div class="legendBox">
+            <div class="legendSquare" :style="{'background-color': '#007000'}">Start Date</div> 
+            <div class="legendSquare" :style="{'background-color': '#FFBF00'}">Report Date</div> 
+            <div class="legendSquare" :style="{'background-color': '#FF4C3A'}">Regulatory Due Date</div> 
+            <div class="legendSquare" :style="{'background-color': '#318AF2'}">User Created</div> 
+        </div>
+      </div>
+      <div class="mainCard" id="calendar">
+        
+
+<template>
+          <FullCalendar 
+          ref="fullCalendar"
+          defaultView="dayGridMonth" 
+          :plugins="calendarPlugins" 
+          :customButtons="customButton"
+          :events="tasksCalendar" 
+          @eventClick="openModal"
+          :selectable="true"
+          :handleWindowResize="true"
+          @dateClick="navToDate"
+          :header="{
+            left:   'prev,next today',
+            center: 'title',
+            right:  'newTask dayGridDay,timeGridWeek,dayGridMonth,listDay'
+          }"
+          />
+        </template>
+      </div>
+    </div>
+  </section>
+</template>
+
+<style scoped lang='scss'>
+
+.legendTitle{
+  font-size: 20px;
+  font-weight: bold;
+  padding-left: 12px;
+}
+
+.legend{
+  display: block;
+  filter: drop-shadow(0px 2px 6px rgba(0, 0, 0, 0.039));
+  background-color: white;
+  padding: 10px 10px 10px 20px;
+  margin-bottom: 30px;
+}
+
+.legendBox{
+  display: flex;
+}
+
+.legendObj{
+  flex: 1;
+  display: flex;
+}
+
+.legendSquare{
+  color: white;
+  padding-top: 2px;
+  text-align: center;
+  margin: 10px;
+  padding: auto;
+  height: 30px;
+  border-radius: 10px;
+  flex: 1;
+}
+
+.nuxt-link-active{
+  background-color:burlywood;
+}
+
+.detailView{
+    padding: 0 0 0 0;
+}
+
+section{
+    margin: 30px;
+    padding: 0 0 0 0;
+}
+
+.mainCard{
+    padding: 15px; 
+}
+
+</style>
+
+<script>
+import Card from '~/components/Card'
+import TaskModal from '~/components/taskModal'
+import TaskModalNew from '~/components/taskModalNew'
+import page from "~/layouts/default"
+import {mapState} from 'vuex'
+import {mapMutations} from 'vuex'
+import FullCalendar from '@fullcalendar/vue'
+import dayGridPlugin from '@fullcalendar/daygrid'
+import timeGridPlugin from '@fullcalendar/timegrid'
+import listPlugin from '@fullcalendar/list'
+import interactionPlugin from '@fullcalendar/interaction'
+
+
+export default {
+  name: 'calendar',
+  layout: 'default',
+  middleware:['protected', 'limitedView', 'newPassword', 'navScript'],
+
+  data(){
+    return{
+      calendarPlugins: [ dayGridPlugin, interactionPlugin, timeGridPlugin, listPlugin],
+      tasks: [],
+      tasksCalendar: [],
+      calendarRatio: 1,
+      // customButton: {    
+      //   newTask: {
+      //     text: 'New Task',
+      //     click: this.newTaskModal
+      //   }
+      // }
+    }
+  },
+
+  head(){
+    return{
+      title: "eCAP® | Calendar"
+    }
+  },
+
+  components: {
+    FullCalendar, TaskModal, TaskModalNew // make the <FullCalendar> tag available
+  },
+
+  watch: {
+    fireFilter(){
+      this.loadPage()
+    },
+  },
+
+  computed: {
+    ...mapState(['user', 'facilities', 'ui']),
+
+    customButton(){    
+      if(this.user.id == "6BAFADED-D3BD-4D94-95FE-F6DDA906009F" || this.user.id == "60F079D0-009A-6542-8366-6FB3FAFE195B" || this.user.id == "6D1E3E0A-9737-514F-BFA2-1E80009BD074"){
+        return { 
+          newTask: {
+            text: 'New Task',
+            click: this.newTaskModal
+          }
+        }
+      }else{
+        return {}
+      }
+
+    },
+
+    searchCritera(){
+      var request = {
+        page: 1,
+        limit: 1000,
+        sortField: 'dueDate',
+        sortOrder: 'ascend',
+        query: []
+      };
+
+      if(this.user.userType != "User"){
+        let obj = { 
+            '_kftCorporationID': this.user.corporationID,
+            'isCompleted': '', 
+            '_kftFacilityID': '',
+            'zctWebTaskState': this.ui.stateFilter,
+            'zctWebTaskRegion': this.ui.regionFilter,
+            'zcnWebIsFacilityActive': 1
+        }
+        request.query.push(obj)
+      }else{
+        this.user.availableFacilities.forEach( facilityID =>{
+          request.query.push({
+            '_kftCorporationID': this.user.corporationID,
+            'isCompleted': '', 
+            '_kftFacilityID': facilityID,
+            'zctWebTaskState': this.ui.stateFilter,
+            'zctWebTaskRegion': this.ui.regionFilter,
+            'zcnWebIsFacilityActive': 1
+          })
+        })
+      }
+
+
+      return request
+    },
+
+    fireFilter(){
+      //this calc exists to create a watcher for when the global filters change.
+      return this.ui.regionFilter + this.ui.stateFilter
+    }
+  },
+
+  mounted(){
+    this.loadPage()
+  },
+
+  methods: {
+    ...mapMutations([
+      'SET_UI'
+    ]),
+
+    loadPage: async function() {
+      var url = encodeURI ( "/api/tasks" ) ;
+      this.tasksCalendar = [];
+
+    //searches for tasks for this corporation
+      await this.$axios.post(url, this.searchCritera)
+        .then(({data}) => {
+          this.tasks = data.data ? data.data : [] ;
+          this.taskFoundCount = data.foundCount ;
+      }) ;
+
+    //builds tasks for calendar
+
+      this.tasks.forEach(task => {
+
+          //start task
+          var obj = task.zctCalendarJsonWebStart ? JSON.parse(task.zctCalendarJsonWebStart) : ''
+          if (obj && obj.type == "start" ) {
+            this.tasksCalendar.push(obj)
+          }
+
+          // report task
+          var obj = task.zctCalendarJsonWebReport ? JSON.parse(task.zctCalendarJsonWebReport) : ''
+          if (obj && obj.type == "report") {
+            this.tasksCalendar.push(obj)
+          }
+          
+          // end task
+          var obj = task.zctCalendarJsonWebEnd ? JSON.parse(task.zctCalendarJsonWebEnd) : ''
+          if (obj && obj.type == "deadline") {
+            this.tasksCalendar.push(obj)
+          }
+      });
+    },
+
+    openModal(param){
+      var taskID = param.event.extendedProps.FMID
+      var Task = {}
+      var taskSearch = this.tasks.forEach( singleTask => {
+          if(taskID == singleTask.__kptID){
+            Task = singleTask
+          }
+        }
+      )
+      var taskObject = {
+        Task
+      }
+     console.log(Task)
+
+     if( Task.isWebTask && !Task.isCompleted ){
+      taskObject.Task.isEdit = true
+      //edit modal
+      this.$buefy.modal.open({
+        parent: this,
+        props: taskObject,
+        component: TaskModalNew,
+        hasModalCard: true,
+        canCancel: false,
+        events: {
+          'loadPage': value => {
+            this.loadPage()
+          }
+        },
+      })
+     }else{
+      //read only modal
+      this.$buefy.modal.open({
+        parent: this,
+        props: taskObject,
+        component: TaskModal,
+        hasModalCard: true,
+        canCancel: false,
+      })
+     }
+    },
+
+    navToDate(param){
+      let calendarApi = this.$refs.fullCalendar.getApi()
+      calendarApi.changeView('listDay', param.date);
+    },
+
+    newTaskModal(){
+      this.$buefy.modal.open({
+        parent: this,
+        props: { Task: {isEdit: false}},
+        component: TaskModalNew,
+        hasModalCard: true,
+        canCancel: false,
+        events: {
+          'loadPage': value => {
+            this.loadPage()
+          }
+        },
+      })
+    }
+
+  },
+}
+</script>
+
+

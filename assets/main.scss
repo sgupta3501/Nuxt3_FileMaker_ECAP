@@ -1,0 +1,5 @@
+﻿@use "bulma/bulma";
+// space for your legacy overrides to match old UI:
+.auth-wrapper{max-width:420px;margin:0 auto;min-height:100vh;display:flex;align-items:center}
+.actionsbox{display:flex;gap:.75rem;align-items:center;margin-top:10px}
+.logo{display:block;margin:0 auto 1rem auto;height:auto;max-width:360px}

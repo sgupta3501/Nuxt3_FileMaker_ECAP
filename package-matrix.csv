@@ -1,0 +1,36 @@
+Package Name,Current Version,Latest Version,Target Version,Status,Replacement,Last Update,Months Since Update,Risk Level,Breaking Changes,Migration Effort
+@fullcalendar/core,6.1.19,6.1.19,6.1.19,SUPPORTED,N/A,2025-08-10,4,LOW,TBD,Minor
+@fullcalendar/daygrid,6.1.19,6.1.19,6.1.19,SUPPORTED,N/A,2025-08-10,4,LOW,TBD,Minor
+@fullcalendar/interaction,6.1.19,6.1.19,6.1.19,SUPPORTED,N/A,2025-08-10,4,LOW,TBD,Minor
+@fullcalendar/list,6.1.19,6.1.19,6.1.19,SUPPORTED,N/A,2025-08-10,4,LOW,TBD,Minor
+@fullcalendar/timegrid,6.1.19,6.1.19,6.1.19,SUPPORTED,N/A,2025-08-10,4,LOW,TBD,Minor
+@fullcalendar/vue3,6.1.19,6.1.19,6.1.19,SUPPORTED,N/A,2025-08-10,4,LOW,TBD,Minor
+@mdi/font,7.4.47,7.4.47,7.4.47,OUTDATED,N/A,2023-12-27,23,MEDIUM,TBD,Medium - Check breaking changes
+@oruga-ui/oruga-next,0.11.6,0.12.2,0.12.2,SUPPORTED,N/A,2025-11-22,0,LOW,TBD,Minor
+@oruga-ui/theme-bulma,0.7.3,0.8.1,0.8.1,SUPPORTED,N/A,2025-11-21,0,LOW,TBD,Minor
+@pinia-plugin-persistedstate/nuxt,1.2.1,1.2.1,1.2.1,OUTDATED,N/A,2024-06-25,17,MEDIUM,TBD,Medium - Check breaking changes
+@primevue/themes,4.4.1,4.4.1,4.4.1,SUPPORTED,N/A,2025-10-07,2,LOW,TBD,Minor
+@uppy/core,5.0.2,5.1.1,5.1.1,SUPPORTED,N/A,2025-10-17,1,LOW,TBD,Minor
+@uppy/dashboard,5.0.2,5.0.4,5.0.4,SUPPORTED,N/A,2025-11-03,1,LOW,TBD,Minor
+@uppy/vue,3.1.0,3.1.0,3.1.0,SUPPORTED,N/A,2025-09-26,2,LOW,TBD,Minor
+@uppy/xhr-upload,5.0.1,5.0.2,5.0.2,SUPPORTED,N/A,2025-10-22,1,LOW,TBD,Minor
+@vueform/multiselect,2.6.11,2.6.11,2.6.11,SUPPORTED,N/A,2024-11-23,12,LOW,TBD,Minor
+@zxcvbn-ts/core,3.0.4,3.0.4,3.0.4,POSSIBLY_EOL,Monitor for alternatives,2023-09-17,27,MEDIUM,TBD,Medium - Test thoroughly
+algoliasearch,4.25.2,5.45.0,5.45.0,SUPPORTED,N/A,2025-11-24,0,LOW,TBD,Minor
+axios,1.13.0,1.13.2,1.13.2,SUPPORTED,N/A,2025-11-04,1,LOW,TBD,Minor
+bulma,1.0.4,1.0.4,1.0.4,SUPPORTED,N/A,2025-04-19,7,LOW,TBD,Minor
+cookie,1.0.2,1.0.2,1.0.2,SUPPORTED,N/A,2024-11-20,12,LOW,TBD,Minor
+dayjs,1.11.19,1.11.19,1.11.19,SUPPORTED,N/A,2025-10-31,1,LOW,TBD,Minor
+form-data,4.0.4,4.0.5,4.0.5,SUPPORTED,N/A,2025-11-17,0,LOW,TBD,Minor
+instantsearch.css,8.5.1,8.8.0,8.8.0,SUPPORTED,N/A,2025-11-10,1,LOW,TBD,Minor
+instantsearch.js,4.80.0,4.84.0,4.84.0,SUPPORTED,N/A,2025-11-18,0,LOW,TBD,Minor
+nuxt,4.1.2,4.2.1,4.2.1,SUPPORTED,N/A,2025-11-06,1,LOW,TBD,Minor
+pinia,3.0.3,3.0.4,3.0.4,SUPPORTED,N/A,2025-11-05,1,LOW,TBD,Minor
+primeicons,7.0.0,7.0.0,7.0.0,OUTDATED,N/A,2024-03-29,20,MEDIUM,TBD,Medium - Check breaking changes
+primevue,4.4.1,4.4.1,4.4.1,SUPPORTED,N/A,2025-10-07,2,LOW,TBD,Minor
+uuid,13.0.0,13.0.0,13.0.0,SUPPORTED,N/A,2025-09-08,3,LOW,TBD,Minor
+vue,3.5.21,3.5.25,3.5.25,SUPPORTED,N/A,2025-11-24,0,LOW,TBD,Minor
+vue-instantsearch,4.21.3,4.22.3,4.22.3,SUPPORTED,N/A,2025-11-18,0,LOW,TBD,Minor
+vue-loading-overlay,6.0.6,6.0.6,6.0.6,OUTDATED,N/A,2024-09-05,15,MEDIUM,TBD,Medium - Check breaking changes
+vue-multiselect,3.0.0-beta.3,3.4.0,3.4.0,SUPPORTED,N/A,2025-10-06,2,LOW,TBD,Minor
+vue-router,4.5.1,4.6.3,4.6.3,SUPPORTED,N/A,2025-10-16,1,LOW,TBD,Minor
